@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyRoadToMaster.AppHost/MyRoadToMaster.AppHost.csproj" />
+    <Project Path="src/MyRoadToMaster.Core/MyRoadToMaster.Core.csproj" />
+    <Project Path="src/MyRoadToMaster.Infrastructure/MyRoadToMaster.Infrastructure.csproj" />
+    <Project Path="src/MyRoadToMaster.ServiceDefaults/MyRoadToMaster.ServiceDefaults.csproj" />
+    <Project Path="src/MyRoadToMaster.Shared/MyRoadToMaster.Shared.csproj" />
+    <Project Path="src/MyRoadToMaster.Web/MyRoadToMaster.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MyRoadToMaster.Tests.Integration/MyRoadToMaster.Tests.Integration.csproj" />
+    <Project Path="tests/MyRoadToMaster.Tests.Unit/MyRoadToMaster.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

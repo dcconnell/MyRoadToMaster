@@ -1,0 +1,66 @@
+﻿@page "/"
+
+<PageTitle>MyRoadToMaster - Your Journey From Novice to Master</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudPaper Class="pa-8 my-4" Style="background: linear-gradient(135deg, #003545 0%, #008B8B 50%, #20B2AA 100%); border-radius: 16px;">
+        <MudText Typo="Typo.h2" Align="Align.Center" Style="color: white; font-weight: 700;">
+            🌊 Dive Into Your Journey
+        </MudText>
+        <MudText Typo="Typo.h5" Align="Align.Center" Style="color: rgba(255,255,255,0.9);" Class="mt-2">
+            Document your path from Novice to Master.
+            Share knowledge across the vast ocean of technology.
+        </MudText>
+        <MudStack Row="true" Justify="Justify.Center" Class="mt-6">
+            <MudButton Href="/Account/Register" Variant="Variant.Filled"
+                       Style="background: white; color: #003545; font-weight: 600;"
+                       Size="Size.Large" StartIcon="@Icons.Material.Filled.Sailing">
+                Start Your Journey
+            </MudButton>
+            <MudButton Href="/explore" Variant="Variant.Outlined"
+                       Style="color: white; border-color: white;"
+                       Size="Size.Large" StartIcon="@Icons.Material.Filled.Explore">
+                Explore Posts
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+
+    <MudGrid Class="mt-6">
+        <MudItem xs="12" md="4">
+            <MudCard Elevation="2" Style="height: 100%;">
+                <MudCardContent Class="text-center pa-6">
+                    <MudText Typo="Typo.h3">🐚</MudText>
+                    <MudText Typo="Typo.h6" Color="Color.Primary" Class="mt-2">Start as a Novice</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                        Begin documenting your learning journey in any tech field.
+                        Write posts with rich markdown, code snippets, and images.
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudCard Elevation="2" Style="height: 100%;">
+                <MudCardContent Class="text-center pa-6">
+                    <MudText Typo="Typo.h3">🦈</MudText>
+                    <MudText Typo="Typo.h6" Color="Color.Primary" Class="mt-2">Grow to Senior</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                        Share your expertise, follow other professionals,
+                        and build your reputation in the community.
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudCard Elevation="2" Style="height: 100%;">
+                <MudCardContent Class="text-center pa-6">
+                    <MudText Typo="Typo.h3">🐋</MudText>
+                    <MudText Typo="Typo.h6" Color="Color.Primary" Class="mt-2">Earn Master Status</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                        The exclusive Master rank is awarded by community peer review.
+                        Prove your mastery through contributions and knowledge sharing.
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

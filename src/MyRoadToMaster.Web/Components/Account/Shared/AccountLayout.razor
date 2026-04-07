@@ -1,0 +1,57 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+
+<div class="account-page">
+    <div class="account-bg"></div>
+    <MudContainer MaxWidth="MaxWidth.Small" Class="account-container">
+        <div class="text-center mb-6" style="text-align: center;">
+            <a href="/" style="text-decoration: none; color: white; font-weight: 700; font-size: 2.125rem;">
+                🌊 MyRoadToMaster
+            </a>
+        </div>
+        @Body
+    </MudContainer>
+</div>
+
+<style>
+    .account-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .account-bg {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, #001a25 0%, #003545 30%, #006565 60%, #20B2AA 100%);
+        z-index: 0;
+    }
+
+    .account-bg::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(ellipse at 20% 50%, rgba(32, 178, 170, 0.15) 0%, transparent 50%),
+                    radial-gradient(ellipse at 80% 20%, rgba(0, 139, 139, 0.1) 0%, transparent 50%);
+        animation: drift 20s ease-in-out infinite;
+    }
+
+    @@keyframes drift {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        50% { transform: translate(-2%, 2%) rotate(1deg); }
+    }
+
+    .account-container {
+        position: relative;
+        z-index: 1;
+        padding: 2rem 1rem;
+        width: 100%;
+    }
+</style>

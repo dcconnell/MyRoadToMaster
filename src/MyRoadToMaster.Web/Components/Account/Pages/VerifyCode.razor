@@ -1,0 +1,268 @@
+@page "/Account/VerifyCode"
+@layout MyRoadToMaster.Web.Components.Account.Shared.AccountLayout
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using MyRoadToMaster.Core.Models.Entities
+@using MyRoadToMaster.Core.Interfaces.Services
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILoginCodeService LoginCodeService
+@inject ILogger<VerifyCode> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Verify Code — MyRoadToMaster</PageTitle>
+
+<div class="auth-card">
+    <div class="auth-card-header">
+        <h2>Check Your Email</h2>
+        <p>We sent a 6-digit code to <strong>@Email</strong></p>
+    </div>
+
+    <div class="auth-card-body">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="auth-alert auth-alert-error">
+                <span class="auth-alert-icon">&#9888;</span> @errorMessage
+            </div>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="VerifyLoginCode" FormName="verifycode">
+            <DataAnnotationsValidator />
+
+            <p class="auth-hint">Enter the code below. It expires in 10 minutes.</p>
+
+            <div class="auth-field">
+                <label for="verify-code">Verification Code</label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">&#128274;</span>
+                    <InputText @bind-Value="Input.Code"
+                               id="verify-code"
+                               class="auth-input code-input"
+                               placeholder="000000"
+                               autocomplete="one-time-code"
+                               inputmode="numeric"
+                               maxlength="6" />
+                </div>
+                <ValidationMessage For="() => Input.Code" class="auth-validation" />
+            </div>
+
+            <button type="submit" class="auth-submit">
+                &#128275; Verify &amp; Sign In
+            </button>
+        </EditForm>
+
+        <div class="auth-divider"></div>
+
+        <p class="auth-footer">
+            Didn't receive a code? <a href="/Account/Login">Try again</a>
+        </p>
+    </div>
+</div>
+
+<style>
+    .auth-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        overflow: hidden;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+    .auth-card-header {
+        background: linear-gradient(135deg, #003545, #008B8B);
+        padding: 28px 24px 18px;
+        text-align: center;
+    }
+    .auth-card-header h2 {
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+    .auth-card-header p {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.875rem;
+        margin: 0;
+    }
+    .auth-card-header strong {
+        color: #fff;
+    }
+    .auth-card-body {
+        padding: 28px 28px 24px;
+    }
+    .auth-hint {
+        text-align: center;
+        color: #607d8b;
+        font-size: 0.875rem;
+        margin: 0 0 20px;
+    }
+    .auth-alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .auth-alert-error {
+        background: #fdecea;
+        color: #b71c1c;
+        border: 1px solid #f5c6cb;
+    }
+    .auth-alert-icon { font-size: 1.1rem; }
+    .auth-field {
+        margin-bottom: 20px;
+    }
+    .auth-field label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #003545;
+        margin-bottom: 6px;
+    }
+    .auth-input-wrap {
+        display: flex;
+        align-items: center;
+        border: 2px solid #cfd8dc;
+        border-radius: 10px;
+        background: #f7fafa;
+        transition: border-color 0.2s;
+    }
+    .auth-input-wrap:focus-within {
+        border-color: #008B8B;
+        background: #fff;
+    }
+    .auth-input-icon {
+        padding: 0 4px 0 14px;
+        font-size: 1.15rem;
+        color: #607d8b;
+        flex-shrink: 0;
+    }
+    .auth-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 13px 14px 13px 8px;
+        font-size: 1rem;
+        color: #212121;
+        min-width: 0;
+    }
+    .code-input {
+        font-size: 1.6rem;
+        letter-spacing: 10px;
+        text-align: center;
+        font-weight: 700;
+    }
+    .auth-input::placeholder {
+        color: #90a4ae;
+    }
+    .auth-validation {
+        color: #c62828;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: block;
+    }
+    .auth-submit {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #008B8B, #20B2AA);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.1s;
+        margin-top: 4px;
+    }
+    .auth-submit:hover { opacity: 0.92; }
+    .auth-submit:active { transform: scale(0.98); }
+    .auth-divider {
+        border-top: 1px solid #e0e0e0;
+        margin: 22px 0;
+    }
+    .auth-footer {
+        text-align: center;
+        font-size: 0.875rem;
+        color: #607d8b;
+        margin: 0;
+    }
+    .auth-footer a {
+        color: #008B8B;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+</style>
+
+@code {
+    private string? errorMessage;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? Email { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+
+        if (string.IsNullOrEmpty(Email))
+        {
+            RedirectManager.RedirectTo("/Account/Login");
+        }
+    }
+
+    public async Task VerifyLoginCode()
+    {
+        if (string.IsNullOrEmpty(Email))
+        {
+            RedirectManager.RedirectTo("/Account/Login");
+            return;
+        }
+
+        var user = await UserManager.FindByEmailAsync(Email);
+        if (user is null)
+        {
+            errorMessage = "Invalid code. Please try again.";
+            return;
+        }
+
+        var isValid = await LoginCodeService.ValidateCodeAsync(user.Id, Input.Code.Trim());
+        if (!isValid)
+        {
+            errorMessage = "Invalid or expired code. Please request a new one.";
+            return;
+        }
+
+        // Mark email as confirmed if not already (handles registration verification)
+        if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            await UserManager.UpdateAsync(user);
+        }
+
+        await SignInManager.SignInAsync(user, isPersistent: true);
+        Logger.LogInformation("User {Email} signed in via email code.", Email);
+        RedirectManager.RedirectTo(ReturnUrl ?? "/");
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Please enter the verification code")]
+        [StringLength(6, MinimumLength = 6, ErrorMessage = "Code must be exactly 6 digits")]
+        [RegularExpression(@"^\d{6}$", ErrorMessage = "Code must be 6 digits")]
+        public string Code { get; set; } = "";
+    }
+}

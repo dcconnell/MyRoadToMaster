@@ -1,0 +1,303 @@
+﻿@page "/Account/Register"
+@layout MyRoadToMaster.Web.Components.Account.Shared.AccountLayout
+
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Cryptography
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Identity
+@using MyRoadToMaster.Core.Models.Entities
+
+@using MyRoadToMaster.Core.Interfaces.Services
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILoginCodeService LoginCodeService
+@inject IEmailService EmailService
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Sign Up — MyRoadToMaster</PageTitle>
+
+<div class="auth-card">
+    <div class="auth-card-header">
+        <h2>Begin Your Journey</h2>
+        <p>No passwords needed — we'll send you a code to sign in</p>
+    </div>
+
+    <div class="auth-card-body">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="auth-alert auth-alert-error">
+                <span class="auth-alert-icon">&#9888;</span> @errorMessage
+            </div>
+        }
+
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator />
+
+            <div class="auth-field">
+                <label for="register-username">Username</label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">&#128100;</span>
+                    <InputText @bind-Value="Input.Username"
+                               id="register-username"
+                               class="auth-input"
+                               placeholder="Choose a username"
+                               autocomplete="username" />
+                </div>
+                <ValidationMessage For="() => Input.Username" class="auth-validation" />
+            </div>
+
+            <div class="auth-field">
+                <label for="register-email">Email</label>
+                <div class="auth-input-wrap">
+                    <span class="auth-input-icon">&#9993;</span>
+                    <InputText @bind-Value="Input.Email"
+                               id="register-email"
+                               class="auth-input"
+                               type="email"
+                               placeholder="you@example.com"
+                               autocomplete="email" />
+                </div>
+                <ValidationMessage For="() => Input.Email" class="auth-validation" />
+            </div>
+
+            <button type="submit" class="auth-submit">
+                &#9973; Create Account
+            </button>
+        </EditForm>
+
+        <div class="auth-divider"></div>
+
+        <p class="auth-footer">
+            Already have an account? <a href="@loginUrl">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<style>
+    .auth-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        overflow: hidden;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+    .auth-card-header {
+        background: linear-gradient(135deg, #003545, #008B8B);
+        padding: 28px 24px 18px;
+        text-align: center;
+    }
+    .auth-card-header h2 {
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+    .auth-card-header p {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.875rem;
+        margin: 0;
+    }
+    .auth-card-body {
+        padding: 28px 28px 24px;
+    }
+    .auth-alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .auth-alert-error {
+        background: #fdecea;
+        color: #b71c1c;
+        border: 1px solid #f5c6cb;
+    }
+    .auth-alert-icon { font-size: 1.1rem; }
+    .auth-field {
+        margin-bottom: 20px;
+    }
+    .auth-field label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #003545;
+        margin-bottom: 6px;
+    }
+    .auth-input-wrap {
+        display: flex;
+        align-items: center;
+        border: 2px solid #cfd8dc;
+        border-radius: 10px;
+        background: #f7fafa;
+        transition: border-color 0.2s;
+    }
+    .auth-input-wrap:focus-within {
+        border-color: #008B8B;
+        background: #fff;
+    }
+    .auth-input-icon {
+        padding: 0 4px 0 14px;
+        font-size: 1.15rem;
+        color: #607d8b;
+        flex-shrink: 0;
+    }
+    .auth-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 13px 14px 13px 8px;
+        font-size: 1rem;
+        color: #212121;
+        min-width: 0;
+    }
+    .auth-input::placeholder {
+        color: #90a4ae;
+    }
+    .auth-validation {
+        color: #c62828;
+        font-size: 0.8rem;
+        margin-top: 4px;
+        display: block;
+    }
+    .auth-submit {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #008B8B, #20B2AA);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.1s;
+        margin-top: 4px;
+    }
+    .auth-submit:hover { opacity: 0.92; }
+    .auth-submit:active { transform: scale(0.98); }
+    .auth-divider {
+        border-top: 1px solid #e0e0e0;
+        margin: 22px 0;
+    }
+    .auth-footer {
+        text-align: center;
+        font-size: 0.875rem;
+        color: #607d8b;
+        margin: 0;
+    }
+    .auth-footer a {
+        color: #008B8B;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .auth-footer a:hover { text-decoration: underline; }
+</style>
+
+@code {
+    private string? errorMessage;
+    private string loginUrl = "/Account/Login";
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        if (!string.IsNullOrEmpty(ReturnUrl))
+        {
+            loginUrl = NavigationManager.GetUriWithQueryParameters("/Account/Login",
+                new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl });
+        }
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        // Normalize inputs
+        var username = Input.Username.Trim();
+        var email = Input.Email.Trim().ToLowerInvariant();
+
+        // Check if username or email is already taken (single vague message for security)
+        var existingByName = await UserManager.FindByNameAsync(username);
+        var existingByEmail = await UserManager.FindByEmailAsync(email);
+
+        if (existingByName is not null || existingByEmail is not null)
+        {
+            errorMessage = "An account with that username or email already exists. Please try a different one.";
+            return;
+        }
+
+        var user = new ApplicationUser
+        {
+            DisplayName = username
+        };
+
+        // UserName = username (Identity enforces uniqueness)
+        await UserStore.SetUserNameAsync(user, username, CancellationToken.None);
+        var emailStore = (IUserEmailStore<ApplicationUser>)UserStore;
+        await emailStore.SetEmailAsync(user, email, CancellationToken.None);
+        user.EmailConfirmed = false; // Will be confirmed after OTP verification
+
+        // Generate a strong random password — user will never need to know it
+        var randomPassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)) + "!Aa1";
+        var result = await UserManager.CreateAsync(user, randomPassword);
+
+        if (!result.Succeeded)
+        {
+            // Identity may also catch duplicates at DB level — keep message vague
+            errorMessage = "An account with that username or email already exists. Please try a different one.";
+            Logger.LogWarning("User creation failed: {Errors}", string.Join(", ", result.Errors.Select(e => e.Description)));
+            return;
+        }
+
+        Logger.LogInformation("User {Username} created account, sending verification code.", username);
+
+        // Generate OTP and send verification email
+        var code = await LoginCodeService.GenerateCodeAsync(user.Id);
+        await EmailService.SendEmailAsync(
+            email,
+            "Verify Your MyRoadToMaster Account",
+            $"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: linear-gradient(135deg, #003545, #008B8B); color: white; padding: 20px; border-radius: 8px 8px 0 0;">
+                    <h1 style="margin: 0; font-size: 24px;">🌊 MyRoadToMaster</h1>
+                </div>
+                <div style="padding: 20px; background: #f8f9fa; border-radius: 0 0 8px 8px;">
+                    <p>Welcome, <strong>{username}</strong>! Your verification code is:</p>
+                    <div style="background: #003545; color: white; font-size: 32px; letter-spacing: 8px; text-align: center; padding: 16px; border-radius: 8px; font-weight: 700;">
+                        {code}
+                    </div>
+                    <p style="margin-top: 16px; color: #666;">This code expires in 10 minutes. If you didn't create this account, you can safely ignore this email.</p>
+                </div>
+            </div>
+            """);
+
+        RedirectManager.RedirectTo("Account/VerifyCode",
+            new() { ["email"] = email, ["returnUrl"] = ReturnUrl });
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Username is required")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Username must be 3–50 characters")]
+        [RegularExpression(@"^[a-zA-Z0-9_-]+$", ErrorMessage = "Letters, numbers, hyphens, and underscores only")]
+        [Display(Name = "Username")]
+        public string Username { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address")]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+    }
+}

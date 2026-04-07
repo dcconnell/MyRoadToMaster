@@ -1,0 +1,204 @@
+﻿@inherits LayoutComponentBase
+@using System.Security.Claims
+@using MyRoadToMaster.Core.Models.Enums
+@using MyRoadToMaster.Shared.Constants
+@using MyRoadToMaster.Web.Components.Account
+
+<MudThemeProvider Theme="_theme" IsDarkMode="false" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="2" Color="Color.Primary">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       OnClick="@ToggleDrawer" />
+        <MudText Typo="Typo.h5" Class="ml-2" Style="font-weight: 700;">
+            🌊 MyRoadToMaster
+        </MudText>
+        <MudSpacer />
+        <AuthorizeView>
+            <Authorized Context="auth">
+                <MudIconButton Icon="@Icons.Material.Filled.Notifications" Color="Color.Inherit" />
+                <div class="user-dropdown">
+                    <button class="user-dropdown-toggle" type="button">
+                        <span>@GetRoleIcon(auth.User) @auth.User.Identity?.Name</span>
+                        <span class="dropdown-arrow">&#9662;</span>
+                    </button>
+                    <div class="user-dropdown-menu">
+                        <a href="/Account/Manage" class="dropdown-item">
+                            &#128100; Account
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form method="post" action="Account/Logout" class="dropdown-item-form">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="returnUrl" value="" />
+                            <button type="submit" class="dropdown-item">
+                                &#128682; Sign Out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <MudButton Href="/Account/Login" Color="Color.Inherit" Variant="Variant.Text">Login</MudButton>
+                <MudButton Href="/Account/Register" Color="Color.Inherit" Variant="Variant.Outlined" Class="ml-2">Sign Up</MudButton>
+            </NotAuthorized>
+        </AuthorizeView>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="1" ClipMode="DrawerClipMode.Always">
+        <MudDrawerHeader>
+            <MudText Typo="Typo.h6" Style="color: var(--mud-palette-primary);">Navigate</MudText>
+        </MudDrawerHeader>
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
+            <MudNavLink Href="/explore" Icon="@Icons.Material.Filled.Explore">Explore</MudNavLink>
+            <AuthorizeView>
+                <Authorized>
+                    <MudNavLink Href="/feed" Icon="@Icons.Material.Filled.RssFeed">My Feed</MudNavLink>
+                    <MudNavLink Href="/post/new" Icon="@Icons.Material.Filled.Edit">Write Post</MudNavLink>
+                    <MudNavLink Href="/nominations" Icon="@Icons.Material.Filled.EmojiEvents">Nominations</MudNavLink>
+                    <MudNavLink Href="/Account/Manage" Icon="@Icons.Material.Filled.Person">Profile</MudNavLink>
+                </Authorized>
+            </AuthorizeView>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent Class="pa-4">
+        @Body
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+<style>
+    .user-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .user-dropdown-toggle {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 6px 12px;
+        border-radius: 8px;
+        transition: background 0.15s;
+    }
+    .user-dropdown-toggle:hover,
+    .user-dropdown:focus-within .user-dropdown-toggle {
+        background: rgba(255,255,255,0.12);
+    }
+    .dropdown-arrow {
+        font-size: 0.7rem;
+        margin-left: 2px;
+    }
+    .user-dropdown-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        margin-top: 6px;
+        min-width: 180px;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        z-index: 9999;
+        overflow: hidden;
+    }
+    .user-dropdown:focus-within .user-dropdown-menu {
+        display: block;
+    }
+    a.dropdown-item,
+    button.dropdown-item {
+        all: unset;
+        display: block;
+        width: 100%;
+        padding: 12px 18px;
+        font-size: 0.9rem;
+        color: #1A2B3C;
+        cursor: pointer;
+        box-sizing: border-box;
+        text-decoration: none;
+    }
+    a.dropdown-item:hover,
+    button.dropdown-item:hover {
+        background: #f0f8ff;
+        color: #008B8B;
+    }
+    .dropdown-divider {
+        border-top: 1px solid #e8e8e8;
+        margin: 0;
+    }
+    .dropdown-item-form {
+        margin: 0;
+        padding: 0;
+    }
+</style>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
+
+    private static string GetRoleIcon(ClaimsPrincipal user)
+    {
+        var roleClaim = user.FindFirstValue(CustomUserClaimsPrincipalFactory.RoleClaimType);
+        if (roleClaim is not null && Enum.TryParse<UserRole>(roleClaim, out var role))
+        {
+            return role switch
+            {
+                UserRole.Junior => AppConstants.RoleIcons.Junior,
+                UserRole.Mid => AppConstants.RoleIcons.Mid,
+                UserRole.Senior => AppConstants.RoleIcons.Senior,
+                UserRole.Master => AppConstants.RoleIcons.Master,
+                _ => AppConstants.RoleIcons.Novice
+            };
+        }
+        return AppConstants.RoleIcons.Novice;
+    }
+
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#003545",           // Deep ocean
+            Secondary = "#008B8B",         // Dark cyan / teal
+            Tertiary = "#20B2AA",          // Light sea green / seafoam
+            AppbarBackground = "#003545",
+            AppbarText = "#FFFFFF",
+            DrawerBackground = "#F0F8FF",  // Alice blue (light ocean mist)
+            DrawerText = "#003545",
+            Surface = "#FFFFFF",
+            Background = "#F5FAFE",        // Very light blue-white
+            TextPrimary = "#1A2B3C",
+            TextSecondary = "#4A6572",
+            ActionDefault = "#008B8B",
+            ActionDisabled = "#94A3B8",
+            Error = "#E74C3C",
+            Warning = "#F39C12",
+            Success = "#2ECC71",
+            Info = "#20B2AA",
+        },
+        Typography = new Typography
+        {
+            Default = new DefaultTypography
+            {
+                FontFamily = ["Inter", "Roboto", "Helvetica", "Arial", "sans-serif"]
+            }
+        },
+        LayoutProperties = new LayoutProperties
+        {
+            DefaultBorderRadius = "8px"
+        }
+    };
+}
